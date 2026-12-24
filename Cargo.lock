@@ -21,20 +21,12 @@ dependencies = [
 ]
 
 [[patch.unused]]
-name = "mochios-appcore"
-version = "0.1.0"
+name = "ext4plus"
+version = "0.1.0-rc.2"
 
 [[patch.unused]]
-name = "mochios-device-consent"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "mochios-file-publication"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "mochios-linker-driver"
-version = "0.1.0"
+name = "libc"
+version = "0.2.190"
 
 [[patch.unused]]
 name = "mochios-boot-selection"
@@ -49,31 +41,11 @@ name = "mochios-system-image"
 version = "0.1.0"
 
 [[patch.unused]]
-name = "libc"
-version = "0.2.190"
-
-[[patch.unused]]
-name = "mnu-abi"
+name = "mochios-fonts"
 version = "0.1.0"
 
 [[patch.unused]]
-name = "mochios-mdriver-protocol"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "viewkit"
-version = "2.0.0"
-
-[[patch.unused]]
-name = "mnu"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "mnu-abi"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "plugkit"
+name = "mboot-protocol"
 version = "0.1.0"
 
 [[patch.unused]]
@@ -197,19 +169,35 @@ name = "mochios-workspace-protocol"
 version = "0.1.0"
 
 [[patch.unused]]
-name = "bootui"
+name = "viewkit"
+version = "2.0.0"
+
+[[patch.unused]]
+name = "mochios-appcore"
 version = "0.1.0"
 
 [[patch.unused]]
-name = "ext4plus"
-version = "0.1.0-rc.2"
+name = "mochios-device-consent"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mochios-file-publication"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mochios-linker-driver"
+version = "0.1.0"
 
 [[patch.unused]]
 name = "libc"
 version = "0.2.190"
 
 [[patch.unused]]
-name = "mochios-fonts"
+name = "mnu-abi"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mochios-mdriver-protocol"
 version = "0.1.0"
 
 [[patch.unused]]
@@ -217,5 +205,17 @@ name = "viewkit"
 version = "2.0.0"
 
 [[patch.unused]]
-name = "mboot-protocol"
+name = "mnu"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mnu-abi"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "plugkit"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "bootui"
 version = "0.1.0"
