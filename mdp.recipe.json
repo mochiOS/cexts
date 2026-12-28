@@ -2,8 +2,8 @@
   "format": 1,
   "steps": [
     "mkdir -p $(MMAKE_OUT)/cexts",
-    "install -m 0644 $(PROJECT)/crates/cext-abi/src/lib.rs $(MMAKE_OUT)/cexts/lib.rs",
-    "bash $(PROJECT)/build-transport.sh $(ROOT) $(MMAKE_OUT)/cexts"
+    "CEXT_HOST_TARGET=$(MMAKE_OUT)/targets/cext bash $(PROJECT)/cext export $(MMAKE_OUT)/cexts",
+    "$(MMAKE_OUT)/cexts/cext build $(PROJECT)/modules/virtqueue $(MMAKE_OUT)/cexts"
   ],
   "package": {
     "name": "cexts",
@@ -17,6 +17,103 @@
       "source": "$(MMAKE_OUT)/cexts/lib.rs",
       "area": "sdk",
       "destination": "cexts/lib.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/v1.rs",
+      "area": "sdk",
+      "destination": "cexts/v1.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/domain.rs",
+      "area": "sdk",
+      "destination": "cexts/domain.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/Cargo.toml",
+      "area": "sdk",
+      "destination": "cexts/Cargo.toml"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/toolchain",
+      "area": "sdk",
+      "destination": "cexts/toolchain"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/cext",
+      "area": "host-tools",
+      "destination": "cext",
+      "mode": 493
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/cext",
+      "area": "sdk",
+      "destination": "cexts/cext",
+      "mode": 493
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/README.md",
+      "area": "sdk",
+      "destination": "cexts/README.md"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/LICENSE",
+      "area": "sdk",
+      "destination": "cexts/LICENSE"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/cext-abi/Cargo.toml",
+      "area": "sdk",
+      "destination": "cexts/crates/cext-abi/Cargo.toml"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/cext-sdk/Cargo.toml",
+      "area": "sdk",
+      "destination": "cexts/crates/cext-sdk/Cargo.toml"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/cext-sdk/src/lib.rs",
+      "area": "sdk",
+      "destination": "cexts/crates/cext-sdk/src/lib.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/cext-sdk/src/tests.rs",
+      "area": "sdk",
+      "destination": "cexts/crates/cext-sdk/src/tests.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/cext-sdk/src/service.rs",
+      "area": "sdk",
+      "destination": "cexts/crates/cext-sdk/src/service.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/cext-macros/Cargo.toml",
+      "area": "sdk",
+      "destination": "cexts/crates/cext-macros/Cargo.toml"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/cext-macros/src/lib.rs",
+      "area": "sdk",
+      "destination": "cexts/crates/cext-macros/src/lib.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/examples/echo/Cargo.toml",
+      "area": "sdk",
+      "destination": "cexts/examples/echo/Cargo.toml"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/examples/echo/src/main.rs",
+      "area": "sdk",
+      "destination": "cexts/examples/echo/src/main.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/examples/readonly/Cargo.toml",
+      "area": "sdk",
+      "destination": "cexts/examples/readonly/Cargo.toml"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/examples/readonly/src/main.rs",
+      "area": "sdk",
+      "destination": "cexts/examples/readonly/src/main.rs"
     },
     {
       "source": "$(MMAKE_OUT)/cexts/virtqueue.cext/manifest.toml",

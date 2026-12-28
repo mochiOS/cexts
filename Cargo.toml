@@ -1,7 +1,12 @@
 [workspace]
 members = [
     "crates/cext-abi",
+    "crates/cext-sdk",
+    "crates/cext-macros",
+    "examples/echo",
+    "examples/readonly",
     "modules/virtqueue",
+    "tools/cext",
 ]
 resolver = "2"
 

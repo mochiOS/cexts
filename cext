@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Build the host command from a checkout. Exported SDKs use the binary directly.
+set -euo pipefail
+root=$(cd "$(dirname "$0")" && pwd)
+target=$(realpath -m "${CEXT_HOST_TARGET:-$root/target}")
+(cd "$root" && cargo build --quiet --release --target-dir "$target" -p cext)
+exec "$target/release/cext" "$@"

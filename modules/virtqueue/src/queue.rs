@@ -1,13 +1,16 @@
 //! Boot-owned legacy PCI virtqueue. The queue and bounce buffer are private
 //! for this boot. Only bounded copies cross the CEXT endpoint.
-use super::host;
 use core::sync::atomic::{Ordering, fence};
+use mnu_abi::boot_media::{
+    self as wire,
+    virtqueue::{self, COMMAND, INPUT, MAX_DEVICES, OUTPUT},
+};
+use mochi_cext_sdk::Context;
 use spin::Mutex;
 use x86_64::instructions::port::Port;
 
 const PAGE: usize = 4096;
-const MAX_DEVICES: usize = 17;
-const UNKNOWN: i32 = mochi_cext_abi::v1::OUTCOME_UNKNOWN;
+const UNKNOWN: i32 = mochi_cext_sdk::OUTCOME_UNKNOWN;
 static DISKS: Mutex<Option<Disks>> = Mutex::new(None);
 
 struct Disks {
@@ -17,7 +20,7 @@ struct Disks {
 
 #[derive(Clone, Copy, Default)]
 struct Geometry {
-    config: [u32; 6],
+    config: [u32; virtqueue::CONFIG_BYTES / 4],
     features: u32,
 }
 
@@ -37,7 +40,7 @@ fn align(size: usize) -> usize {
 }
 
 impl Disks {
-    fn discover() -> Result<Self, i32> {
+    fn discover(host: &Context) -> Result<Self, i32> {
         let mut queues = [const { None }; MAX_DEVICES];
         let mut count = 0;
         // Never truncate the candidate set. A skipped disk could contain a
@@ -79,7 +82,7 @@ impl Disks {
                 let reg = |offset: u16| unsafe { Port::<u32>::new(base + offset).read() };
                 let features = reg(0);
                 let config = core::array::from_fn(|i| reg(20 + 4 * i as u16));
-                queues[count] = Some(Queue::open(base, Geometry { config, features })?);
+                queues[count] = Some(Queue::open(host, base, Geometry { config, features })?);
                 count += 1;
             }
         }
@@ -101,7 +104,7 @@ impl Disks {
 }
 
 impl Queue {
-    fn open(base: u16, geometry: Geometry) -> Result<Self, i32> {
+    fn open(host: &Context, base: u16, geometry: Geometry) -> Result<Self, i32> {
         let features = geometry.features;
         // SAFETY: the selected legacy BAR is active and owned by this adapter.
         let size = unsafe {
@@ -114,13 +117,9 @@ impl Queue {
         }
         let used = align(size * 18 + 6);
         let length = used + align(6 + 8 * size) + 2 * PAGE;
-        let host = host()?;
-        let memory = (host.api.pin)(host.id, (length / PAGE) as u32);
+        let memory = host.pin((length / PAGE) as u32).ok_or(-12)?;
         let physical = memory.device;
         let mapped = memory.mapped as usize;
-        if mapped == 0 || physical == 0 {
-            return Err(-12);
-        }
         let pfn = u32::try_from(physical >> 12).map_err(|_| -12)?;
         // SAFETY: allocate_contiguous_frames reserved this complete direct-map
         // range. It remains pinned even after a timeout or malformed completion.
@@ -143,6 +142,7 @@ impl Queue {
 
     fn transfer(
         &mut self,
+        host: &Context,
         kind: u32,
         argument: u64,
         direction: u8,
@@ -151,7 +151,6 @@ impl Queue {
         if self.stopped {
             return Err(UNKNOWN);
         }
-        let clock = host()?.api.milliseconds;
         let input = direction == INPUT;
         let empty = direction == COMMAND;
         if bytes.len() > PAGE || empty != bytes.is_empty() {
@@ -192,8 +191,8 @@ impl Queue {
             p.add(avail + 2).cast::<u16>().write_volatile(self.head);
             fence(Ordering::SeqCst);
             Port::<u16>::new(self.base + 16).write(0);
-            let start = clock();
-            while clock().wrapping_sub(start) < 30_000 {
+            let start = host.milliseconds();
+            while host.milliseconds().wrapping_sub(start) < 30_000 {
                 if p.add(self.used + 2).cast::<u16>().read_volatile() != self.head {
                     core::hint::spin_loop();
                     continue;
@@ -226,39 +225,38 @@ impl Queue {
     }
 }
 
-const INPUT: u8 = 4;
-const OUTPUT: u8 = 5;
-const COMMAND: u8 = 6;
-
-pub(super) fn exchange(op: u64, frame: &mut [u8]) -> Result<(), i32> {
-    let (word, bytes) = frame.split_at_mut_checked(8).ok_or(-22)?;
-    let argument = u64::from_le_bytes(word[..].try_into().map_err(|_| -22)?);
+pub(super) fn exchange(
+    host: &Context,
+    op: u64,
+    argument: u64,
+    bytes: &mut [u8],
+) -> Result<u64, i32> {
     let mut guard = DISKS.lock();
     if guard.is_none() {
-        *guard = Some(Disks::discover()?);
+        *guard = Some(Disks::discover(host)?);
     }
     let disks = guard.as_mut().ok_or(-6)?;
     let value = match op {
-        1 if argument == 0 && bytes.is_empty() => 1u64 << 48,
-        2 if bytes.len() == 24 && argument <= MAX_DEVICES as u64 => {
+        wire::IDENTIFY if argument == 0 && bytes.is_empty() => wire::NATIVE_QUEUE,
+        virtqueue::PROBE
+            if bytes.len() == virtqueue::CONFIG_BYTES && argument <= MAX_DEVICES as u64 =>
+        {
             let Ok(queue) = disks.disk(argument) else {
-                word.fill(0);
-                return Ok(());
+                return Ok(0);
             };
             for (slot, value) in bytes.chunks_exact_mut(4).zip(queue.geometry.config) {
                 slot.copy_from_slice(&value.to_le_bytes());
             }
-            (1 << 32) | u64::from(queue.geometry.features)
+            virtqueue::PRESENT | u64::from(queue.geometry.features)
         }
-        3 if disks.selected.is_none() && bytes.is_empty() => {
+        virtqueue::SELECT if disks.selected.is_none() && bytes.is_empty() => {
             disks.disk(argument)?;
             disks.selected = Some(argument as usize);
             0
         }
-        _ if matches!(op as u8, INPUT | OUTPUT | COMMAND) && op >> 48 == 0 => {
-            let index = (op >> 8) & 255;
-            let direction = op as u8;
-            let command = (op >> 16) as u32;
+        _ => {
+            let (direction, index, command) = virtqueue::decode(op).ok_or(-22)?;
+            let index = u64::from(index);
             // Before selection only the read-only probe is available.
             if let Some(selected) = disks.selected {
                 if index != selected as u64 {
@@ -269,13 +267,11 @@ pub(super) fn exchange(op: u64, frame: &mut [u8]) -> Result<(), i32> {
             }
             disks
                 .disk(index)?
-                .transfer(command, argument, direction, bytes)?;
+                .transfer(host, command, argument, direction, bytes)?;
             0
         }
-        _ => return Err(-22),
     };
-    word.copy_from_slice(&value.to_le_bytes());
-    Ok(())
+    Ok(value)
 }
 
 pub(super) fn active() -> bool {

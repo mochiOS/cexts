@@ -1,0 +1,10 @@
+[package]
+name = "mochi-cext-sdk"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+mochi-cext-macros = { path = "../cext-macros" }
+mochi-cext-abi = { path = "../cext-abi" }
+spin = { version = "0.9", default-features = false, features = ["spin_mutex"] }

@@ -1,0 +1,15 @@
+[package]
+name = "mochi-cext-macros"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+proc-macro = true
+
+[dependencies]
+mochi-cext-abi = { path = "../cext-abi" }
+proc-macro2 = "1"
+quote = "1"
+sha2 = "0.10"
+syn = { version = "2", features = ["full"] }

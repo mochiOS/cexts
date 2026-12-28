@@ -4,5 +4,4 @@ format = 1
 command = ["mdp", "pipeline", "--recipe", "mdp.recipe.json"]
 requires = ["context"]
 sources = ["kernel"]
-inputs = ["scripts/mmake/pack-cext-v1.py"]
 artifact = "out/mdp/cexts.tar.mdp"

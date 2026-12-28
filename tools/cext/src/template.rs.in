@@ -1,0 +1,22 @@
+#![no_std]
+#![no_main]
+
+use mochi_cext_sdk::{self as cext, Context, Error, Operation, Request, Response, Service};
+
+const ECHO: Operation = Operation::new(77);
+
+#[cext::service(id = "$id", version = 1$slot)]
+struct Echo;
+
+impl Service for Echo {
+    fn handle(&self, _: &Context, request: Request<'_>) -> Result<Response, Error> {
+        match request.operation() {
+            ECHO => {
+                let argument = request.argument();
+                request.payload().reverse();
+                Ok(Response::value(argument))
+            }
+            _ => Err(Error::UnsupportedOperation),
+        }
+    }
+}

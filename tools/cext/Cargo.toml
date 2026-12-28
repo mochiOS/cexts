@@ -1,0 +1,14 @@
+[package]
+name = "cext"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+mnu-abi = { path = "../../../core/crates/abi" }
+object = { version = "0.37", default-features = false, features = ["elf", "read_core", "std", "unaligned"] }
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.10"
+toml = "0.8"
