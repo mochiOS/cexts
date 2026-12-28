@@ -1,0 +1,16 @@
+[package]
+name = "virtqueue"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "virtqueue"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+mochi-cext-abi = { path = "../../crates/cext-abi" }
+spin = "0.9"
+x86_64 = { version = "0.15", default-features = false, features = ["instructions"] }

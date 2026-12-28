@@ -1,8 +1,7 @@
 [workspace]
 members = [
     "crates/cext-abi",
-    "modules/disk",
-    "modules/ext2",
+    "modules/virtqueue",
 ]
 resolver = "2"
 

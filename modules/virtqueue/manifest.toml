@@ -1,0 +1,15 @@
+[cext]
+name = "org.mochios.virtqueue"
+version = 1
+abi = 1
+entry = "entry.mcx"
+
+[load]
+stage = "boot"
+required = true
+
+[provides]
+interfaces = ["org.mochios.transport.boot.v1"]
+
+[requires]
+interfaces = []
