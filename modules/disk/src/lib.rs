@@ -38,6 +38,8 @@ const VIRTIO_STATUS_FAILED: u8 = 128;
 const VIRTIO_BLK_T_IN: u32 = 0;
 const VIRTIO_BLK_T_OUT: u32 = 1;
 const VIRTIO_BLK_T_FLUSH: u32 = 4;
+const VIRTIO_BLK_F_RO: u32 = 1 << 5;
+const VIRTIO_BLK_F_BLK_SIZE: u32 = 1 << 6;
 const VIRTIO_BLK_F_FLUSH: u32 = 1 << 9;
 const VIRTQ_DESC_F_NEXT: u16 = 1;
 const VIRTQ_DESC_F_WRITE: u16 = 2;
@@ -238,7 +240,9 @@ unsafe fn pci_config_read_u8(bus: u8, device: u8, func: u8, offset: u8) -> u8 {
     ((value >> shift) & 0xff) as u8
 }
 
-unsafe fn find_virtio_blk_legacy() -> Option<(u8, u8, u8, u16)> {
+unsafe fn find_virtio_blk_legacy(api: *const McxKernelApi) -> Option<(u8, u8, u8, u16)> {
+    let mut primary = None;
+    let extended = usize::from((*api).struct_size) >= size_of::<McxKernelApi>();
     let mut bus = 0u16;
     while bus <= 255 {
         let mut device = 0u8;
@@ -249,19 +253,62 @@ unsafe fn find_virtio_blk_legacy() -> Option<(u8, u8, u8, u16)> {
             if vendor == PCI_VENDOR_VIRTIO && dev == PCI_DEVICE_VIRTIO_BLK_LEGACY {
                 let bar0 = pci_config_read_u32(bus as u8, device, 0, PCI_BAR0_OFFSET);
                 if (bar0 & 1) != 0 {
-                    let io_base = (bar0 & !0x3) as u16;
-                    return Some((bus as u8, device, 0, io_base));
+                    let base = bar0 & !3;
+                    if base != 0 && base <= u32::from(u16::MAX) - 0x2b {
+                        let io_base = base as u16;
+                        if let Some((_, _, _, first)) = primary {
+                            // No PCI writes, queue activation, reset, or DMA on secondary devices.
+                            let command = pci_config_read_u32(bus as u8, device, 0, PCI_COMMAND_OFFSET);
+                            if first != io_base && command & u32::from(PCI_COMMAND_IO) != 0 {
+                                if !observe_secondary(api, io_base) {
+                                    return primary;
+                                }
+                            }
+                        } else {
+                            primary = Some((bus as u8, device, 0, io_base));
+                            if !extended {
+                                return primary;
+                            }
+                        }
+                    }
                 }
             }
             device += 1;
         }
         bus += 1;
     }
-    None
+    primary
+}
+
+// Capacity is always counted in units of 512 bytes, including 4Kn disks.
+// Legacy devices without MSI-X have their configuration at BAR0 + 0x14.
+unsafe fn observe_secondary(api: *const McxKernelApi, io_base: u16) -> bool {
+    let features = inl(io_base + VIRTIO_PCI_HOST_FEATURES);
+    let sectors = capacity(io_base);
+    if features == u32::MAX || sectors == 0 || sectors > u64::MAX / 512 {
+        return true;
+    }
+    let sector = if features & VIRTIO_BLK_F_BLK_SIZE != 0 {
+        inl(io_base + VIRTIO_PCI_DEVICE_SPECIFIC + 20)
+    } else {
+        512
+    };
+    let bytes = sectors * 512;
+    if sector < 512 || !sector.is_power_of_two() || bytes % u64::from(sector) != 0 {
+        return true;
+    }
+    let ro = u32::from(features & VIRTIO_BLK_F_RO != 0);
+    ((*api).observe_disk)(bytes, sector, ro) == 0
+}
+
+unsafe fn capacity(io_base: u16) -> u64 {
+    let low = inl(io_base + VIRTIO_PCI_DEVICE_SPECIFIC) as u64;
+    let high = inl(io_base + VIRTIO_PCI_DEVICE_SPECIFIC + 4) as u64;
+    low | (high << 32)
 }
 
 unsafe fn setup_device(api: *const McxKernelApi) -> i32 {
-    let Some((bus, device, func, io_base)) = find_virtio_blk_legacy() else {
+    let Some((bus, device, func, io_base)) = find_virtio_blk_legacy(api) else {
         return ENXIO;
     };
 
@@ -324,9 +371,7 @@ unsafe fn setup_device(api: *const McxKernelApi) -> i32 {
         VIRTIO_STATUS_ACKNOWLEDGE | VIRTIO_STATUS_DRIVER | VIRTIO_STATUS_DRIVER_OK,
     );
 
-    let low = inl(io_base + VIRTIO_PCI_DEVICE_SPECIFIC) as u64;
-    let high = inl(io_base + VIRTIO_PCI_DEVICE_SPECIFIC + 4) as u64;
-    STATE.capacity_sectors = low | (high << 32);
+    STATE.capacity_sectors = capacity(io_base);
     let irq_line = pci_config_read_u8(bus, device, func, PCI_INTERRUPT_LINE_OFFSET);
     if irq_line < 16 && ((*api).register_irq)(irq_line, virtio_irq_handler) == 0 {
         IRQ_REGISTERED.store(true, Ordering::Release);

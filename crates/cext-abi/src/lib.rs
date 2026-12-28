@@ -18,6 +18,8 @@ pub struct McxKernelApi {
     pub now_seconds: extern "C" fn() -> u32,
     /// 0 for legacy images, 1 for system A, 2 for system B.
     pub boot_system_slot: extern "C" fn() -> u32,
+    /// Optional ABI 4 tail. Boot observations only, never a block I/O handle.
+    pub observe_disk: extern "C" fn(bytes: u64, sector_bytes: u32, read_only: u32) -> i32,
 }
 
 #[repr(C)]
