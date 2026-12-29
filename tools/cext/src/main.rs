@@ -28,6 +28,13 @@ enum Command {
         #[arg(long)]
         slot: Option<usize>,
     },
+    /// Run service tests on the host, optionally filtering by test name.
+    Test {
+        #[arg(default_value = ".")]
+        project: PathBuf,
+        #[arg(long)]
+        filter: Option<String>,
+    },
     /// Compile a transport and package its entry.mcx.
     Build { project: PathBuf, output: PathBuf },
     /// Validate the complete set of boot bundles.
@@ -47,6 +54,7 @@ enum Command {
 fn main() -> Result<()> {
     match Cli::parse().command {
         Command::New { project, slot } => project::create(&project, slot)?,
+        Command::Test { project, filter } => project::test(&project, filter.as_deref())?,
         Command::Build { project, output } => project::build(&project, &output)?,
         Command::Check { stage } => {
             ensure!(

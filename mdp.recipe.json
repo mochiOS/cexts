@@ -81,6 +81,16 @@
       "destination": "cexts/crates/cext-sdk/src/tests.rs"
     },
     {
+      "source": "$(MMAKE_OUT)/cexts/crates/cext-sdk/src/testing.rs",
+      "area": "sdk",
+      "destination": "cexts/crates/cext-sdk/src/testing.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/cext-sdk/tests/host.rs",
+      "area": "sdk",
+      "destination": "cexts/crates/cext-sdk/tests/host.rs"
+    },
+    {
       "source": "$(MMAKE_OUT)/cexts/crates/cext-sdk/src/service.rs",
       "area": "sdk",
       "destination": "cexts/crates/cext-sdk/src/service.rs"

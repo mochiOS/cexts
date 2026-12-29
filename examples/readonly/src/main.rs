@@ -1,5 +1,4 @@
-#![no_std]
-#![no_main]
+#![cfg_attr(not(test), no_std, no_main)]
 
 //! One synthetic read-only sector for the built-in PlugKit block driver.
 use cext::{Context, DeviceOffer, Error, Request, Response, Service, block};
@@ -33,4 +32,25 @@ impl Service for ReadOnly {
             _ => Err(Error::InvalidArgument),
         }
     }
+}
+
+#[cext::test]
+fn identify(host: &mut cext::TestHost<ReadOnly>) -> Result<(), Error> {
+    let mut bytes = [0; cext::domain::OFFER_BYTES];
+    assert_eq!(host.identify(&mut bytes)?, ReadOnly::DEVICE.unwrap());
+    Ok(())
+}
+
+#[cext::test]
+fn sector(host: &mut cext::TestHost<ReadOnly>) -> Result<(), Error> {
+    let mut bytes = [0xff; 512];
+    host.call(block::READ, 0, &mut bytes)?;
+    assert_eq!(&bytes[..8], b"PlugKit2");
+    assert!(bytes[8..].iter().all(|&b| b == 0));
+    assert_eq!(
+        host.call(block::READ, 1, &mut bytes),
+        Err(Error::InvalidArgument)
+    );
+    assert_eq!(host.call(block::WRITE, 0, &mut bytes), Err(Error::ReadOnly));
+    Ok(())
 }

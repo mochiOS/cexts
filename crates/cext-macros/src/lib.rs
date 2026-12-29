@@ -105,6 +105,16 @@ interfaces = []
         Ok(quote! {
             #service
 
+            #[cfg(test)]
+            impl ::cext::testing::Definition for #ty {
+                type Transport = ::cext::ServiceAdapter<Self, #number>;
+
+                fn create() -> Self::Transport {
+                    ::cext::ServiceAdapter(const { #init })
+                }
+            }
+
+            #[cfg(not(test))]
             const _: () = {
                 #[used]
                 #[unsafe(link_section = ".cext.manifest")]
@@ -117,4 +127,39 @@ interfaces = []
             };
         })
     }
+}
+
+/// Run a synchronous test with its own service instance and V1 host.
+#[proc_macro_attribute]
+pub fn test(args: TokenStream, item: TokenStream) -> TokenStream {
+    parse_macro_input!(args as syn::parse::Nothing);
+    let mut function = parse_macro_input!(item as syn::ItemFn);
+    let sig = &function.sig;
+    if sig.inputs.len() != 1
+        || sig.asyncness.is_some()
+        || sig.unsafety.is_some()
+        || !sig.generics.params.is_empty()
+    {
+        return syn::Error::new_spanned(
+            sig,
+            "expected fn name(host: &mut cext::TestHost<Service>)",
+        )
+        .into_compile_error()
+        .into();
+    }
+    let attrs = core::mem::take(&mut function.attrs);
+    let name = function.sig.ident.clone();
+    let output = &function.sig.output;
+    let body = syn::Ident::new("__cext_test_body", proc_macro2::Span::mixed_site());
+    function.sig.ident = body.clone();
+    quote! {
+        #[cfg(test)]
+        #(#attrs)*
+        #[::core::prelude::v1::test]
+        fn #name() #output {
+            #function
+            #body(&mut ::cext::TestHost::new())
+        }
+    }
+    .into()
 }

@@ -14,6 +14,7 @@ Linux x86_64 用の Rust 製コマンド `cext` が同梱されています。
 # 展開した SDK ディレクトリで実行
 rustup toolchain install "$(cat toolchain)" --component rust-src
 ./cext new ../sensor
+./cext test ../sensor
 ./cext build ../sensor ../bundles
 ./cext check ../bundles
 ```
@@ -34,8 +35,7 @@ mochiOS のソースツリーからは `bash cexts/cext export /tmp/cext-sdk` �
 本文をその場で反転します。
 
 ```rust
-#![no_std]
-#![no_main]
+#![cfg_attr(not(test), no_std, no_main)]
 
 use cext::{Context, Error, Operation, Request, Response, Service};
 
@@ -74,6 +74,68 @@ impl Service for Echo {
   完了した可能性があるため、自動で再送しないでください。
 - 初期化や停止が必要な場合は `start`、`quiesce`、`stop` を実装します。
   部分的な初期化の後でも資源を回収できるようにします。動的アンロードは対象外です。
+
+## ホストでのテスト
+
+`cext test` は現在のディレクトリ、`cext test <project>` は指定したプロジェクトの
+バイナリをホスト向けにコンパイルし、Rust のテストランナーで実行します。
+`cext new` は動作するテストを 1 件生成します。mochiOS の起動は不要です。
+
+```sh
+./cext test examples/echo
+./cext test examples/echo --filter lost_reply
+./cext test examples/readonly
+```
+
+下の例は上記の Echo と同じソースに追加できます。引数は 1 個で、
+戻り値には `()` と `Result<(), Error>` が使えます。
+
+```rust
+#[cext::test]
+fn lost_reply(host: &mut cext::TestHost<Echo>) {
+    let mut data = *b"mochi";
+    host.inject(cext::Fault::Timeout);
+    assert_eq!(host.call(ECHO, 42, &mut data), Err(Error::OutcomeUnknown));
+    assert_eq!(&data, b"mochi");
+}
+```
+
+既存のプロジェクトでは SDK の依存先を更新し、先頭の `#![no_std]` と `#![no_main]` を
+`#![cfg_attr(not(test), no_std, no_main)]` にまとめてください。
+CLI がテスト時だけ `cext/host-test` を有効にします。テスト専用の型をファイルの先頭で
+インポートする場合は `#[cfg(test)] use cext::{Fault, TestHost};` と書きます。
+フィルターに一致するテストがない場合や、テストが失敗した場合は終了コードが非ゼロになります。
+
+各テストは独自のインスタンス、仮想時計、ページ、障害設定を持ちます。
+最初の `call` で自動起動します。初期資源を指定する場合は先に `host.start(&grants)` を
+呼びます。`host.advance(10)` で時計が 10 ミリ秒進みます。ページ固定の上限は
+1 インスタンスあたり 256 ページです。デバイスアドレスは試験用の値です。
+`quiesce` と `stop` は明示的に検査できます。通常はテスト終了時に SDK が処理します。
+停止処理が失敗すると、以後の操作を拒否します。隔離状態は `host.is_isolated()` で確認できます。
+
+### 障害注入
+
+`host.inject(cext::Fault::…)` は次にその処理に到達したときだけ発動します。
+同じ障害を複数回指定できます。未使用の障害が残るとテストは失敗します。
+
+| Fault | 発生箇所 | 観測する結果 |
+| --- | --- | --- |
+| Publish | 初期化後の公開 | AccessDenied。停止で初期化済みの資源を回収 |
+| Pin | 次の Context::pin | None |
+| Transport | 要求の送信前 | Io。サービスは操作を実行しない |
+| StaleGeneration | V1 の世代検査 | InvalidArgument |
+| Borrow | フレームの貸出し | InvalidArgument |
+| Timeout | サービスが応答した直後 | OutcomeUnknown。呼出し元の本文は更新されず、サービス内部の変更は残る |
+| Release | 公開の解除 | Busy。インスタンスを隔離し再試行を拒否 |
+
+Timeout は完了通知の消失を再現します。実時間での中断や自動再送は行いません。
+[状態を持つサービスの試験](crates/cext-sdk/tests/host.rs) と
+[機器識別の試験](examples/readonly/src/main.rs) も参照してください。
+
+ホスト上では V1 のアダプター、要求フレーム、完了通知とサービス本体を通します。
+テストはホスト上で通常のプロセスとして動くため、信頼できるプロジェクトで使ってください。
+本番の entry.mcx のロード、署名、実 IPC、IPM の認可・失効、DMA、割込みは
+別途ゲストで確認してください。CEXT のホスト試験は保護 Domain の隔離を検証しません。
 
 ## 機器の公開と互換性
 

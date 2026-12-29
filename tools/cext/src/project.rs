@@ -58,6 +58,8 @@ pub fn export(output: &Path) -> Result<()> {
         "crates/cext-sdk/Cargo.toml",
         "crates/cext-sdk/src/lib.rs",
         "crates/cext-sdk/src/tests.rs",
+        "crates/cext-sdk/src/testing.rs",
+        "crates/cext-sdk/tests/host.rs",
         "crates/cext-sdk/src/service.rs",
         "crates/cext-macros/Cargo.toml",
         "crates/cext-macros/src/lib.rs",
@@ -207,34 +209,69 @@ fn check_elf(bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
-pub fn build(project: &Path, output: &Path) -> Result<()> {
-    let cargo = project.join("Cargo.toml");
-    let package: toml::Value = fs::read_to_string(&cargo)?.parse()?;
-    let name = package
+fn binary(project: &Path) -> Result<String> {
+    let package: toml::Value = fs::read_to_string(project.join("Cargo.toml"))?.parse()?;
+    package
         .get("package")
         .and_then(|p| p.get("name"))
         .and_then(|n| n.as_str())
         .filter(|s| valid_name(s))
-        .context("invalid Cargo package name")?;
-    let target = output.join("target");
-    let status = Command::new("rustup")
+        .map(str::to_owned)
+        .context("invalid Cargo package name")
+}
+
+fn cargo() -> Result<Command> {
+    let mut command = Command::new("rustup");
+    command.args(["run", &toolchain(&sdk()?)?, "cargo"]);
+    Ok(command)
+}
+
+pub fn test(project: &Path, filter: Option<&str>) -> Result<()> {
+    use std::io::Write;
+    use std::process::Stdio;
+
+    let name = binary(project)?;
+    let result = cargo()?
+        .args(["test", "--manifest-path"])
+        .arg(project.join("Cargo.toml"))
         .args([
-            "run",
-            &toolchain(&sdk()?)?,
-            "cargo",
-            "build",
-            "--release",
-            "--manifest-path",
+            "--target",
+            "host-tuple",
+            "--bin",
+            &name,
+            "--features",
+            "cext/host-test",
         ])
-        .arg(cargo)
+        .args(["--", "--color", "never"])
+        .args(filter)
+        .stderr(Stdio::inherit())
+        .output()?;
+    std::io::stdout().write_all(&result.stdout)?;
+    ensure!(result.status.success(), "host tests failed for {name}");
+    ensure!(
+        String::from_utf8_lossy(&result.stdout)
+            .lines()
+            .any(|line| line.starts_with("test result: ok. ")
+                && !line.starts_with("test result: ok. 0 passed;")),
+        "no tests ran for {name}, check the filter and #[cext::test] declarations"
+    );
+    Ok(())
+}
+
+pub fn build(project: &Path, output: &Path) -> Result<()> {
+    let name = binary(project)?;
+    let target = output.join("target");
+    let status = cargo()?
+        .args(["build", "--release", "--manifest-path"])
+        .arg(project.join("Cargo.toml"))
         .args(["--target", TARGET, "--target-dir"])
         .arg(&target)
-        .args(["-Z", "build-std=core,compiler_builtins", "--bin", name])
+        .args(["-Z", "build-std=core,compiler_builtins", "--bin", &name])
         .env_remove("CARGO_ENCODED_RUSTFLAGS")
         .env("RUSTFLAGS", FLAGS)
         .status()?;
     ensure!(status.success(), "could not build {name}");
-    let elf = read_image(&target.join(TARGET).join("release").join(name))?;
+    let elf = read_image(&target.join(TARGET).join("release").join(&name))?;
     check_elf(&elf)?;
     let source = project.join("manifest.toml");
     let text = match crate::package::embedded_manifest(&elf)? {

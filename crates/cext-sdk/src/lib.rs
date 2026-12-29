@@ -5,9 +5,16 @@
 
 mod service;
 
+#[cfg(feature = "host-test")]
+extern crate std;
+#[cfg(feature = "host-test")]
+pub mod testing;
+#[cfg(feature = "host-test")]
+pub use testing::{Fault, TestHost};
+
 pub use domain::DeviceOffer;
 pub use mochi_cext_abi::{domain, v1};
-pub use mochi_cext_macros::service;
+pub use mochi_cext_macros::{service, test};
 #[doc(hidden)]
 pub use service::ServiceAdapter;
 pub use service::{Error, Operation, Request, Response, Service, block};

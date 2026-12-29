@@ -1,5 +1,4 @@
-#![no_std]
-#![no_main]
+#![cfg_attr(not(test), no_std, no_main)]
 
 use cext::{Context, Error, Operation, Request, Response, Service};
 
@@ -19,4 +18,12 @@ impl Service for Echo {
             _ => Err(Error::UnsupportedOperation),
         }
     }
+}
+
+#[cext::test]
+fn echo(host: &mut cext::TestHost<Echo>) {
+    let mut data = *b"mochi";
+    let reply = host.call(ECHO, 42, &mut data).unwrap();
+    assert_eq!(reply.argument(), 42);
+    assert_eq!(&data, b"ihcom");
 }
