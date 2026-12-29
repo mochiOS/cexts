@@ -110,9 +110,9 @@ interfaces = []
                 #[unsafe(link_section = ".cext.manifest")]
                 static MANIFEST: [u8; #len] = *#bytes;
 
-                ::mochi_cext_sdk::export_transport!(
-                    ::mochi_cext_sdk::ServiceAdapter<#ty, #number>,
-                    ::mochi_cext_sdk::ServiceAdapter(#init)
+                ::cext::export_transport!(
+                    ::cext::ServiceAdapter<#ty, #number>,
+                    ::cext::ServiceAdapter(#init)
                 );
             };
         })

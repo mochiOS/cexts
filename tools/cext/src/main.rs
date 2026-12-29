@@ -9,7 +9,11 @@ use std::io::{self, Write};
 use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(version, about = "Build and inspect mochiOS CEXT V1 transports")]
+#[command(
+    name = "cext",
+    version,
+    about = "Build and inspect mochiOS CEXT V1 transports"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Command,

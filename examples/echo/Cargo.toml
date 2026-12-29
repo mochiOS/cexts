@@ -11,4 +11,4 @@ test = false
 bench = false
 
 [dependencies]
-mochi-cext-sdk = { path = "../../crates/cext-sdk" }
+cext = { path = "../../crates/cext-sdk" }

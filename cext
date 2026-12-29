@@ -3,5 +3,5 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")" && pwd)
 target=$(realpath -m "${CEXT_HOST_TARGET:-$root/target}")
-(cd "$root" && cargo build --quiet --release --target-dir "$target" -p cext)
+(cd "$root" && cargo build --quiet --release --target-dir "$target" -p cext-cli)
 exec "$target/release/cext" "$@"

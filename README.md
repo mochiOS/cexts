@@ -37,7 +37,7 @@ mochiOS のソースツリーからは `bash cexts/cext export /tmp/cext-sdk` �
 #![no_std]
 #![no_main]
 
-use mochi_cext_sdk::{self as cext, Context, Error, Operation, Request, Response, Service};
+use cext::{Context, Error, Operation, Request, Response, Service};
 
 const ECHO: Operation = Operation::new(77);
 

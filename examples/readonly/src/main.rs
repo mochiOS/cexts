@@ -2,9 +2,7 @@
 #![no_main]
 
 //! One synthetic read-only sector for the built-in PlugKit block driver.
-use mochi_cext_sdk::{
-    self as cext, Context, DeviceOffer, Error, Request, Response, Service, block,
-};
+use cext::{Context, DeviceOffer, Error, Request, Response, Service, block};
 
 #[cext::service(id = "org.mochios.test.readonly", version = 1)]
 struct ReadOnly;

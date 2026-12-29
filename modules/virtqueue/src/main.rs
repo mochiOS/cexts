@@ -1,7 +1,7 @@
 #![no_std]
 #![no_main]
 
-use mochi_cext_sdk::{self as sdk, Context, Endpoint, Status, Transport};
+use cext::{Context, Endpoint, Status, Transport};
 
 mod queue;
 
@@ -23,11 +23,11 @@ impl Transport for Virtqueue {
     fn stop(&self, _: &Context) -> Result<(), Status> {
         // Firmware owns PCI reset. Keep the image pinned while DMA may be active.
         if queue::active() {
-            Err(sdk::BUSY)
+            Err(cext::BUSY)
         } else {
             Ok(())
         }
     }
 }
 
-sdk::export_transport!(Virtqueue, Virtqueue);
+cext::export_transport!(Virtqueue, Virtqueue);

@@ -83,6 +83,15 @@ dependencies = [
 name = "cext"
 version = "0.1.0"
 dependencies = [
+ "mochi-cext-abi",
+ "mochi-cext-macros",
+ "spin",
+]
+
+[[package]]
+name = "cext-cli"
+version = "0.1.0"
+dependencies = [
  "anyhow",
  "clap",
  "mnu-abi",
@@ -183,7 +192,7 @@ dependencies = [
 name = "echo"
 version = "0.1.0"
 dependencies = [
- "mochi-cext-sdk",
+ "cext",
 ]
 
 [[package]]
@@ -272,15 +281,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "mochi-cext-sdk"
-version = "0.1.0"
-dependencies = [
- "mochi-cext-abi",
- "mochi-cext-macros",
- "spin",
-]
-
-[[package]]
 name = "object"
 version = "0.37.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -317,7 +317,7 @@ dependencies = [
 name = "readonly"
 version = "0.1.0"
 dependencies = [
- "mochi-cext-sdk",
+ "cext",
 ]
 
 [[package]]
@@ -488,8 +488,8 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 name = "virtqueue"
 version = "0.1.0"
 dependencies = [
+ "cext",
  "mnu-abi",
- "mochi-cext-sdk",
  "spin",
  "x86_64",
 ]
@@ -536,54 +536,6 @@ dependencies = [
  "rustversion",
  "volatile",
 ]
-
-[[patch.unused]]
-name = "ext4plus"
-version = "0.1.0-rc.2"
-
-[[patch.unused]]
-name = "mochios-appcore"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "mochios-device-consent"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "mochios-file-publication"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "mochios-linker-driver"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "mochios-mdriver-protocol"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "viewkit"
-version = "2.0.0"
-
-[[patch.unused]]
-name = "mochios-fonts"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "mboot-protocol"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "mochios-boot-selection"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "mochios-mdriver-protocol"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "mochios-system-image"
-version = "0.1.0"
 
 [[patch.unused]]
 name = "mochi-user-newlib-runtime"
@@ -706,6 +658,58 @@ name = "mochios-workspace-protocol"
 version = "0.1.0"
 
 [[patch.unused]]
+name = "mochios-fonts"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "ext4plus"
+version = "0.1.0-rc.2"
+
+[[patch.unused]]
+name = "mochios-boot-selection"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mochios-mdriver-protocol"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mochios-system-image"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mochios-mdriver-protocol"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "viewkit"
+version = "2.0.0"
+
+[[patch.unused]]
+name = "mboot-protocol"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mochios-appcore"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mochios-device-consent"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mochios-file-publication"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mochios-linker-driver"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "viewkit"
+version = "2.0.0"
+
+[[patch.unused]]
 name = "bootui"
 version = "0.1.0"
 
@@ -716,7 +720,3 @@ version = "0.1.0"
 [[patch.unused]]
 name = "plugkit"
 version = "0.1.0"
-
-[[patch.unused]]
-name = "viewkit"
-version = "2.0.0"

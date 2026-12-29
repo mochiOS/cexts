@@ -1,9 +1,7 @@
 #![no_std]
 #![no_main]
 
-use mochi_cext_sdk::{
-    self as cext, Context, DeviceOffer, Error, Operation, Request, Response, Service,
-};
+use cext::{Context, DeviceOffer, Error, Operation, Request, Response, Service};
 
 const ECHO: Operation = Operation::new(77);
 

@@ -1,16 +1,16 @@
 //! Boot-owned legacy PCI virtqueue. The queue and bounce buffer are private
 //! for this boot. Only bounded copies cross the CEXT endpoint.
+use cext::Context;
 use core::sync::atomic::{Ordering, fence};
 use mnu_abi::boot_media::{
     self as wire,
     virtqueue::{self, COMMAND, INPUT, MAX_DEVICES, OUTPUT},
 };
-use mochi_cext_sdk::Context;
 use spin::Mutex;
 use x86_64::instructions::port::Port;
 
 const PAGE: usize = 4096;
-const UNKNOWN: i32 = mochi_cext_sdk::OUTCOME_UNKNOWN;
+const UNKNOWN: i32 = cext::OUTCOME_UNKNOWN;
 static DISKS: Mutex<Option<Disks>> = Mutex::new(None);
 
 struct Disks {

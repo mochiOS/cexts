@@ -1,8 +1,12 @@
 [package]
-name = "cext"
+name = "cext-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+
+[[bin]]
+name = "cext"
+path = "src/main.rs"
 
 [dependencies]
 anyhow = "1"

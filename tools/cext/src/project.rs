@@ -138,6 +138,7 @@ pub fn create(project: &Path, slot: Option<usize>) -> Result<()> {
             && !name.bytes().any(|b| b.is_ascii_uppercase()),
         "use a lowercase Cargo package name"
     );
+    ensure!(name != "cext", "cext is the SDK crate name");
     let root = sdk()?;
     let template = root.join("examples/echo");
     fs::create_dir_all(project.parent().context("missing project directory")?)?;
@@ -146,8 +147,7 @@ pub fn create(project: &Path, slot: Option<usize>) -> Result<()> {
     let mut cargo: toml::Value = fs::read_to_string(template.join("Cargo.toml"))?.parse()?;
     cargo["package"]["name"] = name.into();
     cargo["bin"][0]["name"] = name.into();
-    cargo["dependencies"]["mochi-cext-sdk"]["path"] =
-        dependency.to_str().context("non-UTF8 path")?.into();
+    cargo["dependencies"]["cext"]["path"] = dependency.to_str().context("non-UTF8 path")?.into();
     let cargo = format!(
         "{}\n[workspace]\n\n[profile.release]\npanic = \"abort\"\n",
         toml::to_string_pretty(&cargo)?
