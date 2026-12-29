@@ -51,14 +51,19 @@
       "mode": 493
     },
     {
-      "source": "$(MMAKE_OUT)/cexts/README.md",
+      "source": "$(MMAKE_OUT)/cexts/readme.md",
       "area": "sdk",
-      "destination": "cexts/README.md"
+      "destination": "cexts/readme.md"
     },
     {
-      "source": "$(MMAKE_OUT)/cexts/LICENSE",
+      "source": "$(MMAKE_OUT)/cexts/docs/guide.md",
       "area": "sdk",
-      "destination": "cexts/LICENSE"
+      "destination": "cexts/docs/guide.md"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/license",
+      "area": "sdk",
+      "destination": "cexts/license"
     },
     {
       "source": "$(MMAKE_OUT)/cexts/crates/cext-abi/Cargo.toml",

@@ -1,28 +1,16 @@
-# mochiOS CEXT SDK
+# CEXT SDK 開発ガイド
 
-x86_64 の起動時にロードする同期型トランスポートを Rust で作成できます。
-CEXT のバイナリ ABI は V1 です。PlugKit v2 はユーザー空間のドライバー起動手順を指します。
+## プロジェクトとビルド
 
-## 最初のプロジェクト
+[導入手順](../readme.md) に従って SDK を展開します。
+`check`、`index`、`package` は Rust をインストールせずに実行できます。
+PowerShell では `cext index bundles --output boot.index` で起動索引をバイナリのまま保存できます。
 
-Linux x86_64 用の Rust 製コマンド `cext` が同梱されています。
-`check`、`index`、`package` は単体で実行できます。ビルドにはホストの C リンカー（cc）、rustup、Cargo、
-`toolchain` に記載された Rust nightly と rust-src が必要です。
-初回は依存クレートの取得または Cargo のキャッシュが必要です。
-
-```sh
-# 展開した SDK ディレクトリで実行
-rustup toolchain install "$(cat toolchain)" --component rust-src
-./cext new ../sensor
-./cext test ../sensor
-./cext build ../sensor ../bundles
-./cext check ../bundles
-```
-
-mochiOS のソースツリーからは `bash cexts/cext export /tmp/cext-sdk` で
+Linux では mochiOS のソースツリーから  `bash cexts/cext export /tmp/cext-sdk` で
 実行ファイル、共通 ABI、SDK クレート、サンプルをまとめて書き出せます。
+Windows では `cargo run --release --manifest-path cexts/Cargo.toml -p cext-cli -- export C:\work\sdk` を実行します。
 ソースツリーでのビルドは .config の KERNEL_RUST_TOOLCHAIN を使います。
-生成した Cargo.toml は SDK を相対パスで参照します。移動時は依存先を調整してください。
+生成した Cargo.toml は同じドライブでは相対パス、別ドライブでは絶対パスで SDK を参照します。移動時は依存先を調整してください。
 生成例は操作番号 77 でペイロードを反転し、引数を返します。
 `bundles/sensor.cext/` に manifest.toml と entry.mcx ができます。
 `build` は x86_64 PIE とエントリー、再配置を検査します。
@@ -129,8 +117,8 @@ CLI がテスト時だけ `cext/host-test` を有効にします。テスト専�
 | Release | 公開の解除 | Busy。インスタンスを隔離し再試行を拒否 |
 
 Timeout は完了通知の消失を再現します。実時間での中断や自動再送は行いません。
-[状態を持つサービスの試験](crates/cext-sdk/tests/host.rs) と
-[機器識別の試験](examples/readonly/src/main.rs) も参照してください。
+[状態を持つサービスの試験](../crates/cext-sdk/tests/host.rs) と
+[機器識別の試験](../examples/readonly/src/main.rs) も参照してください。
 
 ホスト上では V1 のアダプター、要求フレーム、完了通知とサービス本体を通します。
 テストはホスト上で通常のプロセスとして動くため、信頼できるプロジェクトで使ってください。
@@ -145,7 +133,7 @@ Timeout は完了通知の消失を再現します。実時間での中断や自
 番号は 0〜63 です。起動索引全体が 64 件までで、起動媒体も 1 件を使います。
 実際に接続できる台数はワーカーなどの資源にも依存します。
 
-[echo](examples/echo/src/main.rs) と [readonly](examples/readonly/src/main.rs) は
+[echo](../examples/echo/src/main.rs) と [readonly](../examples/readonly/src/main.rs) は
 `Service::DEVICE` に `DeviceOffer` を設定し、SDK に PlugKit の識別応答を任せています。
 機器ごとに異なる非ゼロの instance を設定してください。スロット番号と接続世代は別の値です。
 drivers.service はパッケージ、クラス、プロトコル、メジャー版を照合し、HELLO の確認後に

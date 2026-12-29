@@ -39,8 +39,12 @@ enum Command {
     Build { project: PathBuf, output: PathBuf },
     /// Validate the complete set of boot bundles.
     Check { stage: PathBuf },
-    /// Write the binary boot index to stdout.
-    Index { stage: PathBuf },
+    /// Write the binary boot index to stdout or a file.
+    Index {
+        stage: PathBuf,
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
     /// Wrap a prebuilt ELF with its V1 declaration.
     Package {
         manifest: PathBuf,
@@ -62,9 +66,13 @@ fn main() -> Result<()> {
                 "no boot bundles found"
             );
         }
-        Command::Index { stage } => io::stdout()
-            .lock()
-            .write_all(&package::boot_index(&stage)?)?,
+        Command::Index { stage, output } => {
+            let index = package::boot_index(&stage)?;
+            match output {
+                Some(path) => fs::write(path, index)?,
+                None => io::stdout().lock().write_all(&index)?,
+            }
+        }
         Command::Package {
             manifest,
             elf,

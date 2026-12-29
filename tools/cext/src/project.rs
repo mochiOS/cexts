@@ -17,7 +17,7 @@ fn sdk() -> Result<PathBuf> {
     let mut root = env::current_exe()?;
     root.pop();
     if root.join("toolchain").is_file() {
-        return Ok(root);
+        return Ok(root.canonicalize()?);
     }
     Ok(Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../..")
@@ -53,8 +53,9 @@ pub fn export(output: &Path) -> Result<()> {
         Ok(())
     };
     for item in [
-        "README.md",
-        "LICENSE",
+        "readme.md",
+        "license",
+        "docs/guide.md",
         "crates/cext-sdk/Cargo.toml",
         "crates/cext-sdk/src/lib.rs",
         "crates/cext-sdk/src/tests.rs",
@@ -103,7 +104,10 @@ pub fn export(output: &Path) -> Result<()> {
         fs::copy(definitions.join("cext.rs"), output.join("v1.rs"))?;
         fs::copy(definitions.join("domain.rs"), output.join("domain.rs"))?;
     }
-    fs::copy(env::current_exe()?, output.join("cext"))?;
+    fs::copy(
+        env::current_exe()?,
+        output.join(format!("cext{}", env::consts::EXE_SUFFIX)),
+    )?;
     Ok(())
 }
 
@@ -113,6 +117,10 @@ fn relative_path(from: &Path, to: &Path) -> PathBuf {
         .zip(to.components())
         .take_while(|(a, b)| a == b)
         .count();
+    // A relative path cannot cross Windows drive letters or UNC shares.
+    if common == 0 {
+        return to.to_owned();
+    }
     let mut path: PathBuf = from.components().skip(common).map(|_| "..").collect();
     path.extend(to.components().skip(common));
     path
@@ -141,6 +149,8 @@ pub fn create(project: &Path, slot: Option<usize>) -> Result<()> {
         "use a lowercase Cargo package name"
     );
     ensure!(name != "cext", "cext is the SDK crate name");
+    #[cfg(windows)]
+    ensure!(!reserved_name(name), "reserved Windows device name");
     let root = sdk()?;
     let template = root.join("examples/echo");
     fs::create_dir_all(project.parent().context("missing project directory")?)?;
@@ -301,4 +311,36 @@ pub fn build(project: &Path, output: &Path) -> Result<()> {
     }
     println!("{}", bundle.display());
     Ok(())
+}
+
+#[cfg(windows)]
+fn reserved_name(name: &str) -> bool {
+    matches!(name, "con" | "prn" | "aux" | "nul")
+        || matches!(
+            name.as_bytes(),
+            [b'c', b'o', b'm', b'1'..=b'9'] | [b'l', b'p', b't', b'1'..=b'9']
+        )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn dependency_moves_with_the_sdk() {
+        let root = env::current_dir().unwrap().canonicalize().unwrap();
+        assert_eq!(
+            relative_path(&root.join("my projects/sensor"), &root.join("SDK/crates")),
+            Path::new("../../SDK/crates")
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn another_volume_requires_an_absolute_dependency() {
+        let project = Path::new(r"\\?\D:\projects\sensor");
+        for sdk in [r"\\?\C:\Program Files\cext", r"\\?\UNC\server\share\cext"] {
+            assert_eq!(relative_path(project, Path::new(sdk)), Path::new(sdk));
+        }
+    }
 }
