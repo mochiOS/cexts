@@ -6,12 +6,14 @@ Rust で mochiOS の起動時に読み込むトランスポートを作成し、
 ## Windows
 
 Rustup（MSVC 版）と Visual Studio Build Tools の「C++ によるデスクトップ開発」（Windows SDK を含む）を用意してください。
-PowerShell で展開先を指定し、書き込み可能な作業フォルダーで実行します。WSL は不要です。
+インストーラーで CEXT SDK を選び、新しい PowerShell を開きます。ZIP を使う場合は `$sdk` に展開先を指定してください。
+書き込み可能な作業フォルダーで実行します。WSL は不要です。
 
 ```powershell
-$sdk = "$env:LOCALAPPDATA\Programs\mochiOS\CEXT"
+$sdk = "$env:ProgramFiles\mochiOS\SDK\cext"
 rustup toolchain install (Get-Content "$sdk\toolchain" -Raw).Trim() --profile minimal --component rust-src
-$env:Path = "$sdk;$env:Path"
+# ZIP を使う場合だけ次の行を実行します。
+# $env:Path = "$sdk;$env:Path"
 cext new sensor
 cext test sensor
 cext build sensor bundles
