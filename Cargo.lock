@@ -307,6 +307,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "protected"
+version = "0.1.0"
+dependencies = [
+ "cext",
+ "mochi-cext-abi",
+ "mochi-cext-macros",
+ "sha2",
+ "spin",
+ "zeroize",
+]
+
+[[package]]
+name = "protected-deck"
+version = "0.1.0"
+dependencies = [
+ "protected",
+]
+
+[[package]]
 name = "quote"
 version = "1.0.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -539,6 +558,12 @@ dependencies = [
  "volatile",
 ]
 
+[[package]]
+name = "zeroize"
+version = "1.9.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa"
+
 [[patch.unused]]
 name = "mochi-user-newlib-runtime"
 version = "0.1.0"
@@ -660,6 +685,30 @@ name = "mochios-workspace-protocol"
 version = "0.1.0"
 
 [[patch.unused]]
+name = "ext4plus"
+version = "0.1.0-rc.2"
+
+[[patch.unused]]
+name = "libc"
+version = "0.2.190"
+
+[[patch.unused]]
+name = "mochios-mdriver-protocol"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "viewkit"
+version = "2.0.0"
+
+[[patch.unused]]
+name = "bootui"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "viewkit"
+version = "2.0.0"
+
+[[patch.unused]]
 name = "mochios-appcore"
 version = "0.1.0"
 
@@ -680,42 +729,6 @@ name = "mochios-fonts"
 version = "0.1.0"
 
 [[patch.unused]]
-name = "mnu"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "plugkit"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "libc"
-version = "0.2.190"
-
-[[patch.unused]]
-name = "mochios-mdriver-protocol"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "viewkit"
-version = "2.0.0"
-
-[[patch.unused]]
-name = "mboot-protocol"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "ext4plus"
-version = "0.1.0-rc.2"
-
-[[patch.unused]]
-name = "bootui"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "viewkit"
-version = "2.0.0"
-
-[[patch.unused]]
 name = "mochios-boot-selection"
 version = "0.1.0"
 
@@ -725,6 +738,18 @@ version = "0.1.0"
 
 [[patch.unused]]
 name = "mochios-system-image"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mboot-protocol"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mnu"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "plugkit"
 version = "0.1.0"
 
 [[patch.unused]]

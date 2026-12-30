@@ -64,6 +64,20 @@ pub fn export(output: &Path) -> Result<()> {
         "crates/cext-sdk/src/service.rs",
         "crates/cext-macros/Cargo.toml",
         "crates/cext-macros/src/lib.rs",
+        "crates/protected/src/guest.rs",
+        "examples/deck/Cargo.toml",
+        "examples/deck/src/main.rs",
+        "examples/deck/src/lib.rs",
+        "examples/deck/domain.ld",
+        "crates/cext-macros/src/protected.rs",
+        "crates/protected/Cargo.toml",
+        "crates/protected/src/lib.rs",
+        "crates/protected/src/client.rs",
+        "crates/protected/src/protocol.rs",
+        "crates/protected/src/domain.rs",
+        "crates/protected/src/memory.rs",
+        "crates/protected/src/wire.rs",
+        "crates/protected/tests/deck.rs",
     ] {
         copy(item)?;
     }

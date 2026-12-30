@@ -148,3 +148,29 @@ SEND を渡して同じ機器と世代の READY を待ちます。記述子だ�
 CEXT は特権コードとして動作します。配布には信頼できる実装を選び、必要なバンドルを起動索引の
 入力先に配置して、通常のイメージ生成と署名を行います。SDK のビルドと検査で OS の起動構成は変わりません。
 サンプルは試験用の署名済みイメージにだけ組み込んでください。
+
+## 保護 Domain の公開契約
+
+[山札の契約](../examples/deck/src/lib.rs) のように `#[protected::interface]` で trait を宣言します。
+アプリは契約クレートを参照し、[保護側の実装](../examples/deck/src/main.rs) は専用の ELF に分けます。
+公開する操作に `#[call(1)]` のような固定番号を付けてください。
+固定長の構造体と、各バリアントに `#[tag(n)]` を付けた列挙型には `#[derive(protected::Wire)]` を使えます。
+列挙のタグは u32 で、データを持つ場合は値を一つ指定します。引数と戻り値は System に公開されます。
+
+```rust
+use mochi_user_platform as platform;
+use protected_deck::DeckClient;
+
+fn draw_once() -> protected::Result<Option<u8>> {
+    protected::bind!(platform)?; // プロセスの初期化時に一度だけ実行します。
+    let mut deck = DeckClient::open()?;
+    let card = deck.draw()?;
+    deck.close()?;
+    Ok(card)
+}
+```
+
+アプリ側の `[[binary]]` には `protected_domain = true` を指定します。
+`OutcomeUnknown` の後は再送しません。ホストでは `cargo test -p protected` で契約と故障時の挙動を検査できます。
+現行の mBoot は必要な期限保証を提供できないため、保護プロファイルは起動時に停止します。
+この SDK のホスト試験では秘密情報を使用しないでください。

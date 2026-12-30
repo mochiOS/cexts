@@ -106,6 +106,76 @@
       "destination": "cexts/crates/cext-macros/Cargo.toml"
     },
     {
+      "source": "$(MMAKE_OUT)/cexts/crates/cext-macros/src/protected.rs",
+      "area": "sdk",
+      "destination": "cexts/crates/cext-macros/src/protected.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/protected/Cargo.toml",
+      "area": "sdk",
+      "destination": "cexts/crates/protected/Cargo.toml"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/protected/src/lib.rs",
+      "area": "sdk",
+      "destination": "cexts/crates/protected/src/lib.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/protected/src/client.rs",
+      "area": "sdk",
+      "destination": "cexts/crates/protected/src/client.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/protected/src/protocol.rs",
+      "area": "sdk",
+      "destination": "cexts/crates/protected/src/protocol.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/protected/src/domain.rs",
+      "area": "sdk",
+      "destination": "cexts/crates/protected/src/domain.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/protected/src/memory.rs",
+      "area": "sdk",
+      "destination": "cexts/crates/protected/src/memory.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/protected/src/wire.rs",
+      "area": "sdk",
+      "destination": "cexts/crates/protected/src/wire.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/protected/tests/deck.rs",
+      "area": "sdk",
+      "destination": "cexts/crates/protected/tests/deck.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/crates/protected/src/guest.rs",
+      "area": "sdk",
+      "destination": "cexts/crates/protected/src/guest.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/examples/deck/Cargo.toml",
+      "area": "sdk",
+      "destination": "cexts/examples/deck/Cargo.toml"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/examples/deck/src/main.rs",
+      "area": "sdk",
+      "destination": "cexts/examples/deck/src/main.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/examples/deck/src/lib.rs",
+      "area": "sdk",
+      "destination": "cexts/examples/deck/src/lib.rs"
+    },
+    {
+      "source": "$(MMAKE_OUT)/cexts/examples/deck/domain.ld",
+      "area": "sdk",
+      "destination": "cexts/examples/deck/domain.ld"
+    },
+    {
       "source": "$(MMAKE_OUT)/cexts/crates/cext-macros/src/lib.rs",
       "area": "sdk",
       "destination": "cexts/crates/cext-macros/src/lib.rs"

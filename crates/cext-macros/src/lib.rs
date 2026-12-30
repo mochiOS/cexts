@@ -163,3 +163,28 @@ pub fn test(args: TokenStream, item: TokenStream) -> TokenStream {
     }
     .into()
 }
+
+mod protected;
+
+#[proc_macro_attribute]
+pub fn interface(args: TokenStream, item: TokenStream) -> TokenStream {
+    protected::interface(args.into(), parse_macro_input!(item as syn::ItemTrait))
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
+
+#[proc_macro_attribute]
+pub fn entry(args: TokenStream, item: TokenStream) -> TokenStream {
+    protected::entry(
+        parse_macro_input!(args as syn::Path),
+        parse_macro_input!(item as syn::ItemFn),
+    )
+    .into()
+}
+
+#[proc_macro_derive(Wire, attributes(tag))]
+pub fn wire(item: TokenStream) -> TokenStream {
+    protected::wire(parse_macro_input!(item as syn::DeriveInput))
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}

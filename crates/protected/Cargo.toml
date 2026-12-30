@@ -1,0 +1,15 @@
+[package]
+name = "protected"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+mochi-cext-abi = { path = "../cext-abi" }
+mochi-cext-macros = { path = "../cext-macros" }
+sha2 = { version = "0.10", default-features = false }
+spin = { version = "0.9", default-features = false, features = ["spin_mutex"] }
+zeroize = { version = "1.8", default-features = false }
+
+[dev-dependencies]
+cext = { path = "../cext-sdk", features = ["host-test"] }
