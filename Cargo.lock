@@ -565,12 +565,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa"
 
 [[patch.unused]]
-name = "mboot-protocol"
+name = "viewkit"
+version = "2.0.0"
+
+[[patch.unused]]
+name = "mnu"
 version = "0.1.0"
 
 [[patch.unused]]
-name = "libc"
-version = "0.2.190"
+name = "plugkit"
+version = "0.1.0"
 
 [[patch.unused]]
 name = "mochios-boot-selection"
@@ -589,7 +593,43 @@ name = "ext4plus"
 version = "0.1.0-rc.2"
 
 [[patch.unused]]
-name = "mochios-fonts"
+name = "libc"
+version = "0.2.190"
+
+[[patch.unused]]
+name = "mochios-mdriver-protocol"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "viewkit"
+version = "2.0.0"
+
+[[patch.unused]]
+name = "mochios-appcore"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mochios-device-consent"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mochios-file-publication"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "mochios-linker-driver"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "bootui"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "libc"
+version = "0.2.190"
+
+[[patch.unused]]
+name = "mboot-protocol"
 version = "0.1.0"
 
 [[patch.unused]]
@@ -713,45 +753,5 @@ name = "mochios-workspace-protocol"
 version = "0.1.0"
 
 [[patch.unused]]
-name = "mochios-appcore"
+name = "mochios-fonts"
 version = "0.1.0"
-
-[[patch.unused]]
-name = "mochios-device-consent"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "mochios-file-publication"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "mochios-linker-driver"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "bootui"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "viewkit"
-version = "2.0.0"
-
-[[patch.unused]]
-name = "mnu"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "plugkit"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "libc"
-version = "0.2.190"
-
-[[patch.unused]]
-name = "mochios-mdriver-protocol"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "viewkit"
-version = "2.0.0"
